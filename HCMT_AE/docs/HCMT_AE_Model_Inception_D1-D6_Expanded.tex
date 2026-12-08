@@ -1,0 +1,698 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{lastpage}
+\hypersetup{colorlinks=true,linkcolor=NavyBlue,urlcolor=MidnightBlue,citecolor=NavyBlue,pdftitle={HCMT-AE Inception and Phase 1 Delivery Plan: D1-D6}}
+\definecolor{deepblue}{HTML}{17365D}
+\definecolor{softblue}{HTML}{ECF3FA}
+\definecolor{softgray}{HTML}{F5F7F9}
+\definecolor{codegray}{HTML}{394450}
+\lstdefinestyle{py}{language=Python,basicstyle=\ttfamily\footnotesize,keywordstyle=\color{deepblue}\bfseries,commentstyle=\color{ForestGreen},stringstyle=\color{BrickRed},backgroundcolor=\color{softgray},frame=single,rulecolor=\color{gray!35},breaklines=true,breakatwhitespace=true,showstringspaces=false,columns=fullflexible,keepspaces=true,tabsize=4,captionpos=b}
+\lstdefinestyle{json}{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{softgray},frame=single,rulecolor=\color{gray!35},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,captionpos=b}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=*,itemsep=4pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small HCMT-AE | Model Inception}
+\fancyhead[R]{\small Technical Documentation}
+\fancyfoot[C]{\small \thepage\ of \pageref{LastPage}}
+\setlength{\headheight}{14pt}
+\newcommand{\hcmt}{\textbf{HCMT-AE}}
+\newcommand{\stage}[1]{\textcolor{deepblue}{\textbf{#1}}}
+\title{\vspace{-1em}\textcolor{deepblue}{\textbf{HCMT-AE Model Inception}}\\[0.4em]\Large Technical Documentation of\\Conceptual, Computational, and Training Inception\\[0.35em]\large Phase 1 Deliverables D1--D6}
+\author{Research Documentation for the Hierarchical Contrastive Multi-Task Autoencoder Transformer}
+\date{Documentation edition: \today}
+\begin{document}
+\maketitle
+\begin{abstract}
+\sloppy
+This document defines three separate, auditable inception events for the Hierarchical Contrastive Multi-Task Autoencoder Transformer (HCMT-AE): \emph{conceptual inception}, \emph{computational inception}, and \emph{training inception}. Conceptual inception records the emergence and formalization of the research problem, the ten-archetype ontology, the seven learning objectives, and the intended bidirectional interpretation and generation capabilities. Computational inception records the materialization of a particular architecture in executable software and the initialization of its learnable parameters. Training inception records the first authorized optimization run and, more precisely, the first attempted parameter update. The document establishes schemas, code examples, governance requirements, timestamps, hashes, and audit procedures for distinguishing a research idea from an instantiated model and from a model that has actually undergone learning. An expanded delivery section maps six contractual Phase 1 deliverables (D1--D6) to technical tasks, artifacts, review gates, schedule, environment, cost scenarios, and a time-specific Initiatory Moment protocol. HCMT-AE is a custom research implementation; neither the term ``model inception'' nor any archetypal association is presented as a universally standardized scientific fact.
+\end{abstract}
+\textbf{Keywords:} model provenance; reproducibility; model initialization; training inception; hierarchical transformers; archetypal symbolism; contrastive learning; semantic generation; audit trail.
+\tableofcontents
+\newpage
+\section*{Terminology and Scope}
+\addcontentsline{toc}{section}{Terminology and Scope}
+The phrase \emph{model inception} is used here as an operational research term, not as a formally standardized stage in all machine-learning lifecycles. An important distinction is that a \emph{concept}, a \emph{software instance}, and a \emph{trained checkpoint} do not share the same inception event. A model can be conceptualized without code; instantiated without being trained; and trained multiple times after one initial run.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}X X@{}}\toprule
+\textbf{Inception type} & \textbf{Defining event} & \textbf{Minimum evidence} \\\midrule
+Conceptual & Approval of a sufficiently specified research concept and design intent & Dated concept note, ontology, objectives, design revision \\
+Computational & Creation and initialization of the first concrete model instance for a defined architecture & Source-code revision, configuration, initialization timestamp, parameter count, seed \\
+Training & Start of the first recorded training run; separately, the first optimizer update & Durable run log, UTC timestamps, dataset identity, first-step marker, checkpoint provenance \\
+\bottomrule\end{tabularx}
+\caption{The three operational meanings of HCMT-AE inception.}
+\end{table}
+
+\section{Part I --- Conceptual Inception}
+\subsection{Definition and scientific purpose}
+\stage{Conceptual inception} is the point at which HCMT-AE becomes a defined research proposal rather than an informal idea. It should be associated with a particular dated artifact (for example, an approved research note, specification, or version-controlled proposal). A conversation, brainstorming session, or first sketch may precede that formal milestone. The conceptual date should not be retrospectively inferred from a later Git commit or training log.
+
+The central research hypothesis is that symbolic meanings can be represented as contextual, source-grounded concepts associated with an archetype, and that supervised/weakly supervised learning can support both recognizing archetypes in text and composing interpretable language from archetype combinations. Whether these functions work must be established empirically, not presumed from the architecture alone.
+
+\subsection{Research problem and desired capabilities}
+The core challenge is to transform heterogeneous text (PDF, DOCX, TXT, VTT and reviewed annotations) into a structured, auditable symbolic knowledge base while distinguishing explicit evidence from new model hypotheses. The target capability stack comprises:
+\begin{enumerate}
+\item \textbf{Archetype identification:} detect the ten modeled archetypes in text or metadata.
+\item \textbf{Archetype-to-symbol discovery:} extract concise symbols and their rewarding/challenging expressions with provenance.
+\item \textbf{Symbol-to-archetype attribution:} identify the best-supported primary archetype for a symbol in context.
+\item \textbf{Multi-archetype composition:} generate representations for pairs through ten-way combinations.
+\item \textbf{Bidirectional semantics:} infer archetypes from language and generate language from a specified archetype set, subject to evidence and review.
+\end{enumerate}
+
+\subsection{Ten-archetype ontology}
+Let $\mathcal A$ denote the set of archetypes:
+\begin{equation}
+\mathcal A = \{\mathrm{Sun},\mathrm{Moon},\mathrm{Mercury},\mathrm{Venus},\mathrm{Mars},\mathrm{Jupiter},\mathrm{Saturn},\mathrm{Uranus},\mathrm{Neptune},\mathrm{Pluto}\}.
+\end{equation}
+For every archetype $a\in\mathcal A$, maintain a source-linked inventory $\mathcal S_a$ of canonical symbolic concepts, variants, context spans, polarity labels, and review status. The following table illustrates the initial conceptual vocabulary; it is not an independently validated output of a full model run.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{2cm}X@{}}\toprule
+\textbf{Archetype} & \textbf{Illustrative associated concepts} \\\midrule
+Sun & identity, self-expression, vitality \\
+Moon & belonging, family, emotional comfort \\
+Mercury & communication, reasoning, learning \\
+Venus & love, beauty, harmony \\
+Mars & action, bravery, motivation, aggression \\
+Jupiter & growth, expansion, abundance \\
+Saturn & structure, discipline, perseverance \\
+Uranus & freedom, innovation, disruption \\
+Neptune & imagination, compassion, illusion \\
+Pluto & transformation, rebirth, power \\
+\bottomrule\end{tabularx}
+\caption{Illustrative conceptual vocabulary across all ten archetypes.}
+\end{table}
+
+\subsection{Primary identity, ambiguity, and novel discovery}
+The conceptual ontology treats symbols as having \emph{primary associations} whenever evidence supports them. For example, a seed corpus might designate \emph{structure} and \emph{discipline} as principally Saturn-associated. This is a modeling constraint within the chosen interpretive corpus, not a universal empirical law. Absence of an association is not sufficient evidence that another archetype can never express the concept. Therefore, the model needs three evidence states:
+\begin{itemize}
+\item \textbf{Supported:} directly documented in a citable source or accepted by an expert reviewer.
+\item \textbf{Proposed:} a model-discovered association with traceable context awaiting review.
+\item \textbf{Unsupported or contradicted:} a specifically assessed assignment with negative evidence, not merely an unlabeled pair.
+\end{itemize}
+The project should support \emph{both} source-derived concepts and semantically discovered candidates; only the former should be presented as established source associations until the latter have been reviewed.
+
+\subsection{Seven conceptual learning objectives}
+A proposed multi-task objective is:
+\begin{equation}
+\label{eq:total}
+\begin{split}
+\mathcal L_{\mathrm{HCMT}}={}&\lambda_{1}\mathcal L_{\mathrm{MLM}}+\lambda_{2}\mathcal L_{\mathrm{span}}+\lambda_{3}\mathcal L_{\mathrm{polarity}}\\
+&+\lambda_{4}\mathcal L_{\mathrm{attribution}}+\lambda_{5}\mathcal L_{\mathrm{contrastive}}\\
+&+\lambda_{6}\mathcal L_{\mathrm{evidence}}+\lambda_{7}\mathcal L_{\mathrm{identity}}.
+\end{split}
+\end{equation}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}X@{}}\toprule
+\textbf{Loss} & \textbf{Intended contribution} \\\midrule
+$\mathcal L_{\mathrm{MLM}}$ & Learn bidirectional context via masked-token reconstruction. \\
+$\mathcal L_{\mathrm{span}}$ & Identify exact symbolic expression boundaries. \\
+$\mathcal L_{\mathrm{polarity}}$ & Distinguish rewarding and challenging expressions in context. \\
+$\mathcal L_{\mathrm{attribution}}$ & Assign expressions to supported archetypes. \\
+$\mathcal L_{\mathrm{contrastive}}$ & Organize related and distinct concepts in representation space. \\
+$\mathcal L_{\mathrm{evidence}}$ & Estimate contextual support for proposed assignments. \\
+$\mathcal L_{\mathrm{identity}}$ & Encourage primary archetype fidelity while allowing reviewed exceptions. \\
+\bottomrule\end{tabularx}
+\caption{Seven research objectives; successful optimization is an empirical question.}
+\end{table}
+The weights $\lambda_i$ must be recorded per run and selected using held-out evaluation; they do not inherently measure the truth of an astrological interpretation.
+
+\subsection{Bidirectional representation and symbolic composition}
+The conceptual design includes a bidirectional mapping:
+\begin{equation}
+\mathrm{Text}\xrightarrow{\;f_\theta\;}2^{\mathcal A},\qquad
+2^{\mathcal A}\xrightarrow{\;g_\phi\;}\mathrm{Text},
+\end{equation}
+where $f_\theta$ performs multi-label archetype recognition and $g_\phi$ performs conditional generation. A decoder generating semantic language is not identical to a masked-token autoencoder; its parameters, objectives, and evaluation should be documented separately.
+
+For $n=10$ archetypes, the number of distinct nonempty \emph{unordered groups with at least two members} is:
+\begin{equation}
+\sum_{k=2}^{10}\binom{10}{k}=2^{10}-10-1=1013.
+\end{equation}
+These are 1,013 \emph{combination identifiers}, not 1,013 expert-verified meanings. A proposed combination should preserve its component symbols and pairwise dependencies. Generated sentences must be labeled as \emph{model compositions} unless independently supported by source material or human review.
+
+\subsection{Constitution and first principles}
+The conceptual constitution should be approved before training. Recommended principles are: (i) preserve primary identity subject to evidence; (ii) do not promote unreviewed associations into accepted facts; (iii) retain source quotations separately from generated interpretations; (iv) protect sensitive inputs and honor data-access constraints; (v) permit human review and correction; and (vi) record uncertainty, version identifiers, and evaluation limitations. Such governance can be enforced through data validation, loss design, review workflows, and runtime checks; it cannot be guaranteed by a single instruction string.
+
+\subsection{Conceptual inception record}
+A minimum record should include the model name; scope; owner or research team; inception event definition; date with timezone; ontology revision; signed-off specification; training principles; and document digest. If no dated approval is available, use \texttt{unknown} rather than inventing a conceptual inception date.
+
+\section{Part II --- Computational Inception}
+\subsection{Definition}
+\stage{Computational inception} occurs when a specific architectural specification becomes an instantiated software object whose parameters have been created and initialized. This event is distinct from importing a Python module, creating a configuration dictionary, loading a previously trained checkpoint, and performing the first weight update.
+
+The most direct illustration is:
+\begin{lstlisting}[style=py]
+config = {
+    "hidden_dim": 256,
+    "encoder_layers": 4,
+    "attention_heads": 8,
+    "seed": 42,
+}
+model = HCMT_AE(config)   # Example: initialize learnable parameters
+\end{lstlisting}
+\textbf{Note:} \texttt{HCMT\_AE} is an illustrative class name. When integrating with the actual HCMT-AE v5 script, use its real constructor and configuration schema; the above is not a guaranteed callable interface.
+
+\subsection{Architecture-to-instance mapping}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small, node distance=7mm, box/.style={draw=deepblue,rounded corners,fill=softblue,align=center,text width=10.9cm,minimum height=9mm}, arr/.style={-{Stealth[length=2.5mm]},thick,draw=deepblue}]
+\node[box] (spec) {Approved architecture revision + config + vocabulary and archetype schema};
+\node[box,below=of spec] (seed) {Deterministic setup: random seeds, framework version, CPU/GPU context};
+\node[box,below=of seed] (inst) {Instantiate model and initialize learnable tensors};
+\node[box,below=of inst] (audit) {Capture UTC initialization timestamp, parameter shapes, code/config hashes};
+\node[box,below=of audit] (weights) {Save initialization manifest and optional untrained weight snapshot};
+\draw[arr](spec)--(seed);\draw[arr](seed)--(inst);\draw[arr](inst)--(audit);\draw[arr](audit)--(weights);
+\end{tikzpicture}
+\caption{Computational inception creates a concrete parameterized instance, not a trained model.}
+\end{figure}
+
+\subsection{Reproducible initialization}
+The initialization record should specify the random seed, parameter count, data types, device, torch version, and whether parameters were initialized randomly or loaded from an existing artifact. The latter should be recorded as a \emph{restored instance}, not a first random initialization.
+\begin{lstlisting}[style=py,caption={Example initialization and inception metadata capture.}]
+from datetime import datetime, timezone
+from pathlib import Path
+import json
+import random
+import torch
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat(
+        timespec="microseconds"
+    )
+
+seed = 42
+random.seed(seed)
+torch.manual_seed(seed)
+if torch.cuda.is_available():
+    torch.cuda.manual_seed_all(seed)
+
+device = torch.device("cuda" if torch.cuda.is_available()
+                      else "cpu")
+
+# Supply the existing HCMT-AE class/configuration from your codebase.
+model = HCMT_AE(config).to(device)
+computational_inception_utc = utc_now()
+
+metadata = {
+    "event": "model_computational_inception",
+    "timestamp_utc": computational_inception_utc,
+    "architecture_version": "HCMT-AE-v5",
+    "random_seed": seed,
+    "device": str(device),
+    "torch_version": torch.__version__,
+    "parameter_count": sum(p.numel() for p in model.parameters()),
+    "trainable_parameters": sum(
+        p.numel() for p in model.parameters() if p.requires_grad
+    ),
+    "initialized_from": "random",  # or checkpoint identifier
+}
+Path("model_initialization.json").write_text(
+    json.dumps(metadata, indent=2), encoding="utf-8"
+)
+\end{lstlisting}
+The time obtained immediately \emph{after} the constructor is a timestamp of completed initialization. To measure the start and end of initialization, log both sides of the constructor. Software timestamps are informative audit records but do not, by themselves, cryptographically prove when an event occurred.
+
+\subsection{Instance invariants and sanity tests}
+Before training, evaluate the following: every archetype has a valid index; token and positional embeddings have compatible dimensions; attention-head counts divide hidden dimensions; masks prevent attention to padding; classifier outputs match the 10-archetype ontology; decoder targets can be tokenized and decoded; and model tensors are finite. A zero-length or absent expert dataset must not be treated as valid gold supervision.
+
+\subsection{Model identity versus training-run identity}
+Use separate identifiers for the \emph{model family} (HCMT-AE), \emph{architecture revision} (e.g., v5), \emph{instance identifier}, \emph{run identifier}, and \emph{checkpoint identifier}. Multiple instances can implement the same architecture; multiple training runs can continue from one checkpoint; and a checkpoint hash changes as parameters change. These identifiers should never be collapsed into a single ``model creation date.''
+
+\subsection{Computational inception acceptance criteria}
+Computational inception is recorded only when parameter initialization succeeds, the essential configuration can be serialized, and a unique instance identifier is retained. Failed construction attempts should be logged separately without being misrepresented as a successful model instance.
+
+\section{Part III --- Training Inception}
+\subsection{Definition and precision}
+\stage{Training inception} is the timestamp when the first designated training run is launched. For scientific precision, log at least three different events:
+\begin{enumerate}
+\item \texttt{run\_started\_utc}: immediately before the training procedure begins;
+\item \texttt{first\_optimizer\_step\_utc}: immediately before the first \texttt{optimizer.step()} call;
+\item \texttt{first\_successful\_update\_utc}: after the first verified successful parameter update, when feasible.
+\end{enumerate}
+These events need not be simultaneous. Data loading, model transfers, gradient computation, optimizer setup, and exceptions can occur between them. Calling \texttt{optimizer.step()} is not sufficient proof that weights changed: gradients may be absent, the step may be skipped by mixed-precision scaling, or an exception may intervene.
+
+\subsection{Accurate UTC timestamping}
+\begin{lstlisting}[style=py,caption={Minimal first-run timestamp capture.}]
+from datetime import datetime, timezone
+
+training_inception = datetime.now(timezone.utc).isoformat(
+    timespec="microseconds"
+)
+print("Model training inception:", training_inception)
+\end{lstlisting}
+An \emph{illustrative}, not observed, output is:
+\begin{lstlisting}[style=json]
+Model training inception: 2026-12-08T05:30:12.348291+00:00
+\end{lstlisting}
+The suffix \texttt{+00:00} indicates UTC. Microsecond formatting reports clock precision in the string; it does not guarantee microsecond accuracy of the operating-system clock or external verifiability.
+
+\subsection{Durable first-ever inception and successive runs}
+Unlike a variable stored in a notebook session, a persistent manifest should preserve the earliest recorded first training event across retraining and notebook restarts. The implementation below uses exclusive file creation to avoid silently overwriting an existing inception file. A distributed system additionally needs an atomic coordination mechanism or database transaction.
+\begin{lstlisting}[style=py,caption={Write-once first-ever training inception file.}]
+from datetime import datetime, timezone
+from pathlib import Path
+import json
+
+INCEPTION_FILE = Path(".archetype_models/hcmt_ae/") / \
+    "first_training_inception.json"
+INCEPTION_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+def now_utc():
+    return datetime.now(timezone.utc).isoformat(
+        timespec="microseconds"
+    )
+
+new_record = {
+    "model_family": "HCMT-AE",
+    "event": "first_training_run_started",
+    "timestamp_utc": now_utc(),
+    "definition": "Immediately before starting first train loop",
+}
+
+try:
+    with INCEPTION_FILE.open("x", encoding="utf-8") as f:
+        json.dump(new_record, f, indent=2)
+    print("Recorded first-ever inception:",
+          new_record["timestamp_utc"])
+except FileExistsError:
+    old_record = json.loads(INCEPTION_FILE.read_text(
+        encoding="utf-8"
+    ))
+    print("Preserved inception:", old_record["timestamp_utc"])
+\end{lstlisting}
+\textbf{Interpretation:} The file records the first \emph{locally recorded} event under the chosen path. It cannot retroactively establish a historically earlier training run; missing files, deleted records, or clock errors must be disclosed.
+
+\subsection{Capture the first optimization step}
+\begin{lstlisting}[style=py,caption={Illustrative first-step timing inside a training loop.}]
+from datetime import datetime, timezone
+import time
+
+run_started_utc = datetime.now(timezone.utc).isoformat(
+    timespec="microseconds"
+)
+start_monotonic = time.perf_counter()
+first_step_utc = None
+
+for epoch in range(epochs):
+    for batch in train_loader:
+        optimizer.zero_grad(set_to_none=True)
+        loss = compute_hcmt_loss(model, batch)  # Your loss routine
+        loss.backward()
+
+        if first_step_utc is None:
+            first_step_utc = datetime.now(timezone.utc).isoformat(
+                timespec="microseconds"
+            )
+        optimizer.step()
+
+run_ended_utc = datetime.now(timezone.utc).isoformat(
+    timespec="microseconds"
+)
+elapsed_seconds = time.perf_counter() - start_monotonic
+\end{lstlisting}
+The snippet illustrates the instrumentation points, not a drop-in replacement for a mixed-precision or distributed training loop. For AMP, track whether a scaler skipped an update; for exact update verification, compare an appropriate checksum or selected parameter tensors before and after a successful step.
+
+\subsection{Dataset snapshot and lineage}
+The first training manifest should include an inventory of all input files discovered recursively, relative paths, sizes, cryptographic hashes, extraction versions, seed-source URLs, and expert-review status. A directory name alone is not an adequate immutable dataset identifier. To avoid leakage, split train/validation/test examples by document or source family, not by randomly overlapping chunks.
+
+\begin{lstlisting}[style=py,caption={Deterministic digest for an input-file inventory.}]
+import hashlib
+from pathlib import Path
+
+def dataset_snapshot_sha256(root: str) -> str:
+    base = Path(root).resolve()
+    digest = hashlib.sha256()
+    excluded_dirs = {".archetype_models", "__pycache__"}
+    for path in sorted(p for p in base.rglob("*") if p.is_file()):
+        rel = path.relative_to(base)
+        if any(part in excluded_dirs for part in rel.parts):
+            continue
+        if path.name.startswith("archetype_hcmt_results"):
+            continue
+        content_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+        digest.update((str(rel) + "\t" + content_hash + "\n")
+                      .encode("utf-8"))
+    return digest.hexdigest()
+\end{lstlisting}
+For very large corpora, the same calculation can be implemented in streaming chunks; record exactly which files and exclusions were used. Store the full manifest along with its aggregate digest so the snapshot can later be independently reconstructed.
+
+\subsection{Model evaluation during and after training}
+Reconstruction loss alone is insufficient for determining whether the archetypal research objective has been met. Record symbol-span precision/recall/F1, attribution F1, polarity macro-F1, source evidence precision, and expert judgment of generated interpretations. For bidirectional generation, track test-set recognition F1, lexical overlap as a secondary measure, and an expert-rated semantic-grounding rubric. Report all ten archetypes individually; missing reviewed support must appear as a coverage gap, not as proof of successful generalization.
+
+The 1,013 possible groups can all be enumerated without having 1,013 gold interpretations. Enumeration success and semantic correctness are separate measurements. Auto-generated compositions must not be included as gold test labels unless an independent reviewer explicitly accepts them.
+
+\subsection{Recommended training manifest}
+A robust record contains event timestamps; architecture, dataset, and checkpoint hashes; optimization settings; Git revision; hardware; evaluation scores; and known limitations. The following is an illustrative schema with placeholders, not historical HCMT-AE provenance.
+\begin{lstlisting}[style=json,caption={Illustrative audit manifest; fill values from actual run.}]
+{
+  "model_family": "HCMT-AE",
+  "architecture_version": "v5",
+  "run_id": "RUN_ID_FROM_EXECUTION",
+  "conceptual_inception_utc": null,
+  "computational_inception_utc": "RECORDED_AT_INSTANTIATION",
+  "first_training_inception_utc": "RECORDED_ONCE",
+  "run_started_utc": "RECORDED_AT_RUN_START",
+  "first_optimizer_step_utc": "RECORDED_BEFORE_FIRST_STEP",
+  "first_successful_update_utc": null,
+  "run_ended_utc": "RECORDED_AT_COMPLETION",
+  "elapsed_seconds_monotonic": null,
+  "dataset_sha256": "ACTUAL_HASH",
+  "checkpoint_sha256": "ACTUAL_HASH",
+  "git_commit": "ACTUAL_COMMIT_OR_NULL",
+  "random_seed": 42,
+  "hardware": "ACTUAL_GPU_OR_CPU",
+  "reviewed_example_count": null,
+  "evaluation": {
+    "symbol_span_f1": null,
+    "archetype_macro_f1": null,
+    "generation_expert_review": "pending"
+  }
+}
+\end{lstlisting}
+
+\subsection{Versioning and audit integrity}
+A Git commit records a source revision, not the moment a training process executed. Link every run to the applicable commit, environment lockfile, dataset snapshot, and resulting checkpoint; then store the manifest in durable versioned storage. A \emph{first training inception} should remain associated with its particular model lineage. If an architecture is fully reinitialized with a new lineage, record a new instance and run rather than rewriting the history of the original one.
+
+\subsection{Acceptance criteria for the first training event}
+A valid training-inception report must (i) identify the model instance; (ii) record start time with timezone; (iii) identify the training dataset snapshot; (iv) distinguish run start from first optimizer update; (v) report success/failure of the run; and (vi) retain the manifest independently from console output. For failed runs, preserve the failure reason and do not claim that successful learning occurred.
+
+
+\clearpage
+\section{Part IV --- Phase 1 Contract Deliverables and Execution Plan (D1--D6)}
+\label{sec:deliverables}
+\subsection{Contract interpretation, effective date, and phase boundary}
+This part operationalizes the six requested deliverables. It is a technical execution and acceptance plan, \emph{not a representation that any deliverable is already accepted or that the Initiatory Moment has occurred}. Defined contract terms control over illustrative language in this document. In particular, insert the precise definitions and authorization found in the signed agreement before using the following fields:
+\begin{itemize}
+\item \textbf{Effective Date:} \texttt{[EFFECTIVE\_DATE\_FROM\_SIGNED\_AGREEMENT]}.
+\item \textbf{D1 target:} no later than fourteen calendar days after Effective Date, subject to any different contractual interpretation of ``two weeks.''
+\item \textbf{A.2 Initiatory Moment:} \texttt{[AUTHORIZED\_DATE]}, \texttt{[HH:MM:SS]}, \texttt{[IANA\_TIMEZONE]}, \texttt{[UTC\_OFFSET]}, and agreed tolerance \texttt{[TOLERANCE]}.
+\item \textbf{Phase 1 approved corpus:} \texttt{[APPROVED\_DATASET\_MANIFEST\_VERSION]}, including sources, permissions and allowed uses.
+\item \textbf{Authorized compute/spend:} \texttt{[COST\_CEILING]}, responsible approver and applicable payment arrangement.
+\end{itemize}
+No contractor should infer A.2's specified time or the agreement's effective date from a conversation or a file's creation timestamp. Obtain a written confirmation of the authoritative local time, timezone (including daylight saving), target initiation event, and any tolerance. Phase 1 proves architecture, corpus governance, reproducible instantiation, a controlled small-run, and an auditable first authorized run. General-purpose LLM capability, production readiness, and validated 1,013-way interpretation quality are \emph{not implied} by these deliverables.
+
+\subsection{Deliverables-to-inception traceability}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.7cm}p{2.55cm}X p{2.45cm}@{}}\toprule
+\textbf{ID}&\textbf{Principal inception link}&\textbf{Required deliverable evidence}&\textbf{Review gate}\\\midrule
+D1 & Conceptual & Signed-off architecture and build plan; scope, compute, cost, evaluation and Phase 2 dependencies & Written review by day 14 \\
+D2 & Computational & Versioned project repository, locked environment, README, reproducible scripts, CI/tests & Fresh-checkout verification \\
+D3 & Conceptual/ computational & Approved-data register, ingestion, cleaning, tokenizer, lineage and quarantine logs & Corpus boundary audit \\
+D4 & Computational & Configurable model, training/evaluation code, dry-run checkpoint and metrics & Smoke test and restart test \\
+D5 & Training & Authorized timed event, first checkpoint, run manifest, timestamps, seed/config, immutable logs & Evidence package audit \\
+D6 & All three & Handover guide, reproducibility steps, resume instructions, issues and Phase 2 recommendations & Independent handover replay \\
+\bottomrule\end{tabularx}
+\caption{Traceability matrix. ``Evidence'' is a required artifact, not a claim of completion.}
+\end{table}
+
+\section{D1 --- Architecture and Build Plan (Written)}
+\label{sec:d1}
+\subsection{Model family, scope, and parameter budget}
+HCMT-AE Phase 1 shall be built as a \emph{domain-specific, from-scratch or explicitly authorized initialization} of a hierarchical bidirectional Transformer representation learner with archetype-conditioned multi-task heads. It is distinct from training a frontier-scale general-purpose LLM. A sequence-to-sequence semantic encoder--decoder may be retained as an \emph{experimental extension} for expert-reviewed interpretations; it must not be reported as validated until trained and tested against genuine reviewed examples.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{2.25cm}p{2.7cm}X@{}}\toprule
+\textbf{Configuration} & \textbf{Illustrative design} & \textbf{Use / decision}\\\midrule
+Dry-run / tiny & $d=128$, 2 layers, 4 heads, context 128 & Fast control of preprocessing, forward/backward pass, persistence and device compatibility.\\
+Phase 1 baseline & $d=256$, 4 encoder layers, 8 heads, context 128--256 & Primary reproducibility and extraction benchmark; memory and throughput profiled before scale-up.\\
+Optional larger & $d=384$, 6 layers, 8 heads, context 256 & Only if performance evidence, sufficient examples and authorized compute support it.\\
+Semantic extension & $d=256$, 3 encoder/decoder layers & Trainable interpretation/generation only with independently reviewed combinations.\\
+\bottomrule\end{tabularx}
+\caption{Candidate configurations; illustrative, not final measured parameter counts.}
+\end{table}
+\textbf{Model size must be measured after instantiation}, because embedding vocabulary, decoder, heads and weight sharing affect the count:
+\begin{lstlisting}[style=py]
+parameters = sum(p.numel() for p in model.parameters())
+trainable = sum(p.numel() for p in model.parameters()
+                if p.requires_grad)
+print({"parameters": parameters, "trainable": trainable})
+\end{lstlisting}
+Architecture approval should freeze a configuration file and its SHA-256, a baseline profile, and the seven supervised/weak-supervised loss definitions (see Equation~\ref{eq:total}). Negative archetype pairs must be curated; an unlabeled symbol--archetype relation is \emph{unknown}, not necessarily a true negative.
+
+\subsection{Tokenizer approach and vocabulary governance}
+The default Phase 1 choice is a reproducibly trained \emph{domain-specific subword tokenizer} (BPE or unigram) built \emph{only on approved training-partition text}. Freeze tokenizer software version, normalization policy, vocabulary size, special tokens (\texttt{[PAD]}, \texttt{[UNK]}, \texttt{[BOS]}, \texttt{[EOS]}, \texttt{[MASK]}, and archetype markers), model file, and checksum. An alternate word-level tokenizer may be retained as a transparent baseline, but rare morphology and domain terminology motivate a subword option.
+
+Tokenizer training must not use test text, documents outside the approved corpus, unauthorized web pages, model-generated interpretations, or expert-review holdouts. Handle archetype glyphs deterministically; preserve original surface text and byte/character offsets separately from normalized tokens. Evaluate fragmentation of terms such as \emph{discipline}, \emph{assertiveness}, \emph{self-mastery}, and all ten archetype names. Log vocabulary coverage, \texttt{[UNK]} rate where applicable, average tokens per symbol, and truncation rate. \emph{The approved tokenizer becomes part of the computational inception identity.}
+
+\subsection{Data plan, provenance, and exclusion rules}
+Create a signed or approved \texttt{corpus\_allowlist.csv} specifying source ID, canonical path/URL, owner/licensing or permission basis, consent/approval ID, allowed purpose, approval date, content type, and integrity hash. The project's \emph{Phase 1 corpus} is the intersection of discovered files with this allowlist; recursive discovery alone never grants approval. James Moran single-archetype pages are seed/reference sources \emph{only if the project has approved their use and the necessary permissions for the proposed ingestion/training}. Distinguish direct, quoted labels from inferred polarity and machine-generated candidates.
+
+The ingestion sequence is: (1) walk roots recursively; (2) resolve real paths and reject symlinks/out-of-root traversal; (3) compare against allowlist and hash; (4) quarantine unapproved or changed files; (5) extract text and structural offsets; (6) remove VTT boilerplate, duplicate text, and extraction artifacts; (7) apply reviewed PII/secret policy; (8) deduplicate and split by \emph{document/source family}; (9) train tokenizer only on approved training split; (10) save immutable lineage. Unreviewed generated group sentences are permissible as \emph{clearly labeled weak candidates} only if explicitly approved; never score them as expert ground truth.
+
+\subsection{Compute plan: Apple-silicon/Metal versus Colab CUDA}
+\textbf{Local Apple silicon:} use Python/PyTorch CPU or \texttt{mps} (Metal Performance Shaders) for preprocessing, tokenizer construction, unit tests, tiny training runs, inference checks, plotting, annotation and rapid debugging. Optionally assess MLX for a distinct implementation, while retaining PyTorch as the reference if state-dict portability is required. Validate unsupported MPS operations rather than silently assuming parity. Record exact chip, unified memory, macOS and library versions.
+
+\textbf{Google Colab CUDA:} use NVIDIA T4/L4 for integration checks and a compatible A100/H100 session \emph{only when needed and authorized} for heavier training. Collect actual GPU model, VRAM, NVIDIA driver, CUDA-enabled PyTorch version, batch size, wall-clock duration, peak CUDA memory and compute-unit consumption. Do not assume a GPU is attached just because the runtime selection contains GPU options; require \texttt{nvidia-smi} and \texttt{torch.cuda.is\_available()} verification. Apple \texttt{mps} does not use CUDA.
+
+\begin{lstlisting}[style=py]
+import torch
+
+def choose_device(require_cuda=False):
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if require_cuda:
+        raise RuntimeError("An NVIDIA CUDA GPU is required")
+    if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+\end{lstlisting}
+
+\subsection{Compute-cost estimate and authorization}
+\label{sec:cost}
+There is \emph{no fixed universal hourly Colab GPU price} that applies to every account and runtime. Standard Colab uses changing compute-unit consumption and allocation; Colab Enterprise has a separate cloud billing model. The following is an \emph{illustrative planning budget}, not a live vendor quote or a guaranteed runtime rate. Set $c=\$0.10$ per compute unit as a rounded planning assumption, and use measured/approved $r$ compute units per hour:
+\begin{equation}
+\text{Projected runtime cost}=H\times r\times c,
+\qquad
+\text{Budget with contingency} = Hrc(1+q).
+\end{equation}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}X r r r r@{}}\toprule
+\textbf{Scenario (illustrative)} & \textbf{Hours} & \textbf{CU/hour} & \textbf{Base} & \textbf{+25\% reserve}\\\midrule
+T4/L4 integration and dry-runs & 8 & 2 & \$1.60 & \$2.00\\
+A100 baseline optimization & 20 & 6 & \$12.00 & \$15.00\\
+A100 additional experiments & 40 & 6 & \$24.00 & \$30.00\\
+H100 optional accelerated runs & 20 & 18 & \$36.00 & \$45.00\\
+\midrule
+\textbf{Illustrative combined ceiling} & 88 & --- & \$73.60 & \$92.00\\
+\bottomrule\end{tabularx}
+\caption{Purely assumed utilization for estimation, not measured or published Colab device rates. Compute only; excludes labor, storage, tax, network and subscription entitlements.}
+\end{table}
+Before commitment, query \emph{the account's actual} compute-unit balance, assigned runtime consumption, purchase price and availability. Obtain written spend authorization, cap paid experiments and log actual units/elapsed time each session. Local hardware acquisition is excluded if already owned; electrical and labor costs are not zero merely because no cloud charges are incurred. For current provider policy consult \url{https://research.google.com/colaboratory/faq.html} and \url{https://colab.research.google.com/notebooks/pro.ipynb}; for Apple backend behavior consult \url{https://developer.apple.com/metal/pytorch/} and \url{https://docs.pytorch.org/docs/main/notes/mps.html}.
+
+\subsection{Evaluation plan, baselines, and failure conditions}
+Use document-family splits with held-out source groups, including at least one independent expert-reviewed test set not reused in tokenizer fitting or annotation drafting. Report: exact/partial symbol span precision, recall and F1; archetype attribution micro/macro F1 with per-archetype support; rewarding/challenging macro-F1 and abstention; evidence support precision; tokenizer fragmentation; training loss/perplexity where applicable; reverse text-to-archetype F1; generation lexical metrics \emph{and} blinded expert assessment of semantic support, coherence and hallucination; training throughput and peak memory. Compare against dictionary/seed lookup, rule-only extraction, and a no-identity-loss ablation. Preserve false-positive examples (e.g. wrongly mapping \emph{structure} to Mars) and missing-coverage examples for all ten archetypes.
+
+Phase 1 acceptance depends on executable tests and transparently reported scores, not predetermined accuracy levels. Set numerical thresholds with stakeholders \emph{before} test-set inspection. If expert labels are absent, mark semantic evaluation \texttt{not\_evaluated} rather than claiming generalization. The existence of all 1,013 combinatorial records verifies coverage of the generator's enumeration, \emph{not} interpretation validity.
+
+\subsection{D1 acceptance checklist and two-week target}
+D1 is delivered as a dated PDF/LaTeX architecture plan with approved scope, architecture configuration table, tokenizer specification, allowlisted data plan, Apple/Colab resource schedule, assumption-based cost table, evaluation protocol, risks, Phase 2 prerequisites, responsible reviewers, and a change-control record. The deliverable owner should request acknowledgment or documented comments by \texttt{Effective Date + 14 days}; if approvals are delayed, record the dependency rather than backdating sign-off.
+
+\section{D2 --- Environment and Repository}
+\label{sec:d2}
+\subsection{Repository structure and reproducibility contract}
+Create a private project repository with least-privilege access. The recommended layout is:
+\begin{lstlisting}[style=json]
+hcmt-ae/
+  README.md
+  LICENSE-or-ACCESS-POLICY.md
+  pyproject.toml
+  uv.lock                 # or pinned requirements + hashes
+  .python-version
+  configs/phase1.yaml
+  configs/inception_a2.yaml
+  data/README.md          # no raw private corpus in Git
+  data/corpus_allowlist.csv
+  src/hcmtae/{data,tokenizer,models,train,evaluate,generate}.py
+  scripts/{verify_env,prepare_data,dry_run,train,resume}.sh
+  scripts/{run_inception,verify_manifest}.py
+  tests/{test_ingest,test_tokenizer,test_model,test_resume}.py
+  .github/workflows/ci.yml
+  docs/{architecture,runbook,issues,phase2}.md
+  manifests/              # sanitized manifests; no secrets
+\end{lstlisting}
+The lockfile should pin Python, PyTorch and tokenizer versions, plus platform-specific installation instructions for Apple MPS and CUDA. A single cross-platform lock does not imply identical GPU kernels or drivers; record the resolved installation matrix and device metadata. Store artifacts outside Git or in an approved private artifact registry, with hashes and restricted access. Avoid putting credentials, copyrighted raw documents or sensitive personal records in Git.
+
+\subsection{Reproducible commands and continuous integration}
+The README should document \texttt{setup}, \texttt{verify}, \texttt{prepare-data}, \texttt{dry-run}, \texttt{train}, \texttt{evaluate}, \texttt{resume}, and \texttt{audit-inception} commands with expected inputs and generated outputs. CI should run lightweight CPU tests on every pull request: schema validation; duplicate/symlink rejection; tokenizer determinism; forward/backward numerical sanity; checkpoint save/reload; manifest schema and hash verification; all ten archetype rows; and enumeration of precisely $\sum_{k=2}^{10}\binom{10}{k}=1013$ unique combinations. Larger CUDA runs are scheduled separately and should not be required for routine pull-request CI.
+
+\begin{lstlisting}[style=py]
+# Pseudocode: tested on a tiny fixture, no GPU required
+assert len(ARCHETYPES) == 10
+assert sum(math.comb(10, k) for k in range(2, 11)) == 1013
+assert tokenizer.encode("Saturn discipline") == \
+       tokenizer.encode("Saturn discipline")
+assert checkpoint_can_roundtrip(tiny_model, tiny_fixture)
+\end{lstlisting}
+The two custom helper names above indicate tests to implement, not library functions that already exist. Publish test outcomes and the commit SHA in a release candidate tag without treating that tag as training proof.
+
+\subsection{D2 evidence and acceptance}
+Provide a repository URL (or private access grant), release tag/commit SHA, dependency lock, platform bootstrap instructions, an environment verification log, and green CI/test-harness output. Acceptance requires a reviewer to clone into a clean environment and complete the documented CPU dry-run without undocumented manual edits.
+
+\section{D3 --- Approved Data Pipeline and Tokenizer}
+\label{sec:d3}
+\subsection{Approval boundary and recursive ingestion}
+A directory may contain many unrelated files: the correct rule is \emph{recursive enumeration followed by explicit approval filtering}, not ``train on everything found.'' The pipeline traverses approved root directories and all levels below them, logs every candidate, and admits only allowlisted file identities and permitted data types. It reads supported PDF/DOCX/TXT/VTT files; expert-reviewed JSONL/CSV is admitted only with separately verified approval and review-state fields.
+
+\begin{lstlisting}[style=py]
+from pathlib import Path
+
+def approved_files(root, allowed_sha256, hash_file):
+    root = Path(root).resolve()
+    for path in root.rglob("*"):
+        if not path.is_file() or path.is_symlink():
+            continue
+        resolved = path.resolve()
+        if root not in resolved.parents:
+            continue
+        if resolved.suffix.lower() not in {".pdf", ".docx", ".txt", ".vtt"}:
+            continue
+        digest = hash_file(resolved)
+        if digest in allowed_sha256:
+            yield resolved, digest
+        # Else: record exclusion in a restricted inventory.
+\end{lstlisting}
+File checksums alone are not proof of permission: the approved manifest must pair each checksum with a valid authorization. PDF text extraction must record empty/scanned pages; OCR is a separately approved transformation where needed. The cleaning stage should preserve original text and offsets for provenance, track each transformation, and avoid stripping meaningful negation or polarity cues.
+
+\subsection{Training/validation/test boundaries and annotation handling}
+Freeze corpus manifests before fitting vocabulary or model parameters. Deduplicate at the document and near-duplicate level, then allocate independent \emph{source families} to train/validation/test. Version expert-reviewed annotations separately from weak labels and synthetic compositions; include reviewer, review date, schema, adjudication outcome and source reference. Candidate combinations that were produced by HCMT-AE itself remain \texttt{unreviewed} until independently assessed. Maintain an \texttt{excluded\_files.csv} or JSON log for out-of-scope sources and exact reasons.
+
+\subsection{Tokenizer build outputs}
+Deliver: normalized approved text shards; extraction/cleaning logs; split manifests; tokenizer training config; deterministic tokenizer model/vocabulary and checksum; special-token mapping; offset mapping tests; coverage and truncation report; and a \texttt{data\_lineage.json} linking each artifact to input IDs. Record a corpus fingerprint derived from a sorted list of approved file checksums (and, separately, transformed-text checksums). If the source corpus changes, the build must mint a new version and not silently mutate the inception dataset.
+
+\subsection{D3 acceptance}
+A reviewer should be able to audit a randomly selected output span backward to its source file and page/line/timestamp, verify the file is approved, reproduce its cleaned version and tokenizer IDs, and confirm that no unapproved or test-only document influenced the training vocabulary.
+
+\section{D4 --- Model Initialization, Training Code and Dry-Run}
+\label{sec:d4}
+\subsection{Configurable definition and deterministic initialization}
+The model factory must accept a structured config for vocabulary size, hidden width, layers, attention heads, dropout, maximum context, loss weights, seed, device policy, batch size, optimizer/scheduler and checkpoint interval. Validate divisibility of hidden width by head count, the full archetype inventory, valid polarity labels and all special token IDs. Instantiate the model; count and record parameters; initialize weights under the specified seed; and run CPU, MPS or CUDA checks without claiming bitwise cross-hardware determinism.
+
+\subsection{Training loop, checkpointing and structured logging}
+For each batch: obtain authorized data, build masked and attribution targets, forward pass, compute weighted losses, check for NaN/infinity, backpropagate, clip gradients and take an optimizer step. Write JSONL events containing UTC time, run ID, epoch/step, learning rate, loss components, throughput, device, memory and data-split identity. Save atomic checkpoint bundles with weights, optimizer/scheduler state, tokenizer/config references, RNG states, epoch/step and checksums. A valid \emph{resume} continues the optimizer state, whereas a weight-only load is fine-tuning or a fresh optimization lineage and must be labeled accordingly.
+
+\subsection{Small dry-run protocol}
+Run against a tiny \emph{approved} fixture (or separately permitted synthetic fixtures for code checks) with at least one explicit example per archetype, mixed positive/negative polarity, a nested directory, and one deliberate unapproved file to verify rejection. Test one forward/backward step, several updates, checkpoint recovery, inference after reload, complete output schema, and 1,013 group enumerations. Record failures and ensure missing expert-reviewed examples do \emph{not} produce fabricated semantic evaluation scores.
+
+\subsection{D4 acceptance}
+Supply source files, pinned config, test report, dry-run metrics, sample checkpoint, recovery check and known limitations. The Phase 1 dry-run is a \emph{functional test}, not evidence of achieved semantic quality or a substitute for A.2's scheduled inception event.
+
+\section{D5 --- The Initiatory Moment Run (Agreement A.2)}
+\label{sec:d5}
+\subsection{Meaning of the scheduled event}
+The \emph{Initiatory Moment} is the contractually specified inception event defined in A.2, not a newly invented technical date. The operator and approver must agree in writing whether the trigger means (a) launching the program, (b) creating/initializing the model, (c) commencing the training loop, or (d) beginning the first optimizer update. Record all four timestamps where feasible. No script can guarantee exact physical execution to a microsecond on a shared Colab runtime: the timestamp resolution is not the same as time synchronization accuracy or hardware scheduling determinism.
+
+\subsection{Preflight and authorization gate}
+Before A.2: freeze the code commit, dependency lock, approved corpus snapshot, tokenizer and configuration; verify permissions and secrets handling; check that GPU and runtime satisfy the plan; sync the operating-system clock; confirm timezone and daylight saving; record expected target UTC instant; ensure adequate uninterrupted runtime and budget; and obtain explicit operator authorization. A failed preflight must be reported rather than silently moving the target time.
+
+\subsection{UTC timestamp schema and first-step event}
+All event records must store timezone-aware ISO 8601 UTC values with microseconds when supported, along with the source clock and measured clock drift if available. A model instance and training run receive separate immutable identifiers.
+\begin{lstlisting}[style=py]
+from datetime import datetime, timezone
+from time import perf_counter_ns
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat(
+        timespec="microseconds")
+
+run_start_utc = utc_now()
+monotonic_start_ns = perf_counter_ns()
+# Initialize model and ensure authorized data is ready.
+# Immediately before first optimizer update:
+first_step_attempt_utc = utc_now()
+optimizer.step()
+first_step_completed_utc = utc_now()
+elapsed_ns = perf_counter_ns() - monotonic_start_ns
+\end{lstlisting}
+\textbf{Crucial:} the code snippet records timestamps but is not a real-time scheduler. If A.2 defines the target as the first optimization step, the system must preload data/weights and have an external monitored trigger; do not intentionally sleep until the target and assume zero latency. On a shared hosted GPU, exact-time execution may be infeasible without tolerated jitter. Define and document a missed-window policy before the event.
+
+\subsection{Required first-run evidence package}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}X@{}}\toprule
+\textbf{Artifact} & \textbf{Mandatory content}\\\midrule
+\texttt{first\_checkpoint.pt} & Initialized/updated model state, optimizer/scheduler state where available, epoch and step, checkpoint SHA-256\\
+\texttt{run\_manifest.json} & Target A.2 instant, actual event timestamps, timezone, clock source, measured deviation, device, status, operator, run ID\\
+\texttt{config.yaml} & Model configuration, tokenizer version, loss weights, training seed and approved resource choice\\
+\texttt{data\_manifest.json} & Approved dataset version, file-hash inventory, split IDs, tokenizer and transformed-corpus checksum\\
+\texttt{events.jsonl} & Run start, model init, first attempted/completed step, warnings, metrics, checkpoint write and end/failure\\
+\texttt{environment.txt} & OS, Python, lockfile checksum, PyTorch/CUDA/MPS, GPU/CPU properties, commit SHA\\
+\texttt{integrity.json} & SHA-256 checksums of all delivered evidence artifacts, durable storage location and reviewer acknowledgment\\
+\bottomrule\end{tabularx}
+\caption{Minimum D5 evidence package.}
+\end{table}
+\textbf{Critical distinction:} a timestamp string by itself, a Git commit, an uploaded file date, and a later edited JSON record do not prove that training occurred at the appointed moment. Retain original append-only event records and hash the resulting evidence package. Where the agreement requires independent assurance, obtain an external timestamp/attestation or observer sign-off. A first checkpoint should be written \emph{after} a verifiable optimization step if the agreement defines inception by learning; an initialized, untrained checkpoint must be clearly labeled.
+
+\subsection{Failure handling and D5 acceptance}
+Record negative outcomes as faithfully as successful ones. If the assigned GPU is unavailable, the time window is missed, data authorization fails, the run crashes before the first step, or checkpoint integrity fails, preserve diagnostic logs and report \texttt{failed} or \texttt{incomplete}; do not overwrite the first event with a later successful run. Any rescheduled execution requires written authorization and a new run ID. D5 acceptance is the presence of complete, internally consistent evidence matched against the signed A.2 requirement.
+
+\section{D6 --- Handover, Reproduction, and Phase 2 Readiness}
+\label{sec:d6}
+\subsection{Handover package}
+The handover documentation must specify authorized setup paths, a repository commit and dependency lock, the approved corpus identity, exact launch commands, checkpoints, logs, model cards, test outcomes, evaluation gaps, resource usage, and ownership of credentials. Include a known-issues register with severity, reproduction instructions, impact, workaround, assignee and next decision date. Do not include raw secrets or private records in shared reports.
+
+\subsection{How to resume versus reproduce}
+\textbf{Resume:} load checkpoint weights, optimizer/scheduler state, RNG state and saved data-order state if available, verify all hashes, and continue from the recorded next step. Record a new session ID while retaining the original model lineage and first-inception timestamp. A Colab disconnect is not evidence of completed training.
+
+\textbf{Reproduce:} check out the exact Git commit; install resolved dependencies; validate platform; mount the same approved immutable dataset snapshot and tokenizer; apply recorded seed/config; run the specified command; compare model structure, data hashes, training curves and final evaluation with defined tolerances. Exact GPU bitwise equality may be unattainable across device/driver families; specify acceptable reproducibility scope and expected variation.
+
+\subsection{Phase 2 prerequisites and separate scope}
+Phase 2 may include extensive expert-reviewed pair/triad and larger-group interpretations, improved semantic encoder--decoder training, open-ended generation and reverse inference, contrastive hard-negative mining, calibrated uncertainty/abstention, multiple independent annotators, more robust privacy controls, long-context attention, additional languages, larger model variants, and a human-facing inference service. Its start requires: (i) explicit scope/budget authorization, (ii) approved/legally usable corpus expansion, (iii) enough independently reviewed combinations spanning all ten archetypes, (iv) measured Phase 1 baselines and error analysis, (v) a scaling and monitoring plan, and (vi) a validation protocol for newly proposed symbolic associations. Phase 2 is not implicitly approved by delivering D1--D6.
+
+\subsection{D6 acceptance}
+An independent recipient can inspect the repository, verify supplied checksum records, replay the tiny dry-run, load the first checkpoint, execute an authorized inference example, distinguish synthetic/weak labels from expert-reviewed references, and follow the resume/reproduce instructions without the original developer. A short walkthrough and signed acknowledgment are recommended.
+
+\section{Phase 1 Schedule, Responsibility and Acceptance Matrix}
+\label{sec:schedule}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{2.05cm}X p{2.55cm}@{}}\toprule
+\textbf{Time anchor} & \textbf{Illustrative task sequence} & \textbf{Responsible gate}\\\midrule
+Effective Date & Confirm approved corpus, target A.2 event, owners, spend authority and privacy requirements & Sponsor / project lead\\
+Days 1--4 & D1 architecture decision log, model/size and tokenizer plan; D2 repository skeleton & Engineering lead\\
+Days 5--8 & D3 allowlist-aware recursive ingestion, cleaning, splits, tokenizer; basic tests & Data owner + engineering\\
+Days 9--11 & D4 configurable model, logs, checkpoint/restart dry-run; performance estimate & ML engineering\\
+Days 12--14 & Finalize D1 written plan; D2/3/4 evidence review and resolve blockers & Sponsor approval (D1 target)\\
+At A.2 instant & D5 authorized Initiatory Moment, first checkpoint, hashes and event evidence & Named run operator / witness\\
+After A.2 & D6 handover, independent replay and Phase 2 proposal & Sponsor + receiving engineer\\
+\bottomrule\end{tabularx}
+\caption{Illustrative schedule tied to Effective Date and A.2, not a replacement for contract milestones.}
+\end{table}
+A.2 may occur before, within or after the first fourteen days. The sequencing must therefore be revised to ensure D2--D4 preflight gates are met \emph{before the authorized Initiatory Moment}; this document does not assume that A.2 falls after D1.
+
+\section{Delivery Checklist and Formal Sign-Off}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.8cm}X p{1.6cm}p{2.4cm}@{}}\toprule
+\textbf{ID} & \textbf{Evidence package verified} & \textbf{Status} & \textbf{Approver/date}\\\midrule
+D1 & Architecture PDF, scope, cost, evaluation and Phase 2 plan & Pending & \rule{2.1cm}{0.4pt}\\
+D2 & Repository, dependency lock, README, CI/test results & Pending & \rule{2.1cm}{0.4pt}\\
+D3 & Approved corpus/lineage, tokenizer, split and exclusion logs & Pending & \rule{2.1cm}{0.4pt}\\
+D4 & Configurable model, dry-run, checkpoint/restart proof & Pending & \rule{2.1cm}{0.4pt}\\
+D5 & A.2 time evidence, checkpoint, manifest, logs and hashes & Pending & \rule{2.1cm}{0.4pt}\\
+D6 & Handover guide, independent reproduction, open issues & Pending & \rule{2.1cm}{0.4pt}\\
+\bottomrule\end{tabularx}
+\caption{Complete only after inspection of actual delivered artifacts. ``Pending'' is intentional.}
+\end{table}
+
+\section*{Summary and Recommended Research Practice}
+\addcontentsline{toc}{section}{Summary and Recommended Research Practice}
+\textbf{Conceptual inception} establishes \emph{what the model is intended to learn and why}. \textbf{Computational inception} establishes \emph{which exact initialized parameterized model existed}. \textbf{Training inception} establishes \emph{when that instance first began learning, what it learned from, and how the event was recorded}. These must be independently timestamped and independently auditable.
+
+For HCMT-AE, the most scientifically useful practice is to freeze a dated concept specification, retain a hashed initialization record, and create a persistent first-run manifest before starting the initial training loop. The six Phase 1 deliverables D1--D6 operationalize these requirements from design through a documented, auditable handover. Preserve all ten archetypes in coverage reports, separate source-grounded symbols from novel proposals, and avoid treating the mere existence of 1,013 generated combination records as evidence of validated semantic interpretation.
+
+\end{document}

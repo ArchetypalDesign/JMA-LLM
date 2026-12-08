@@ -1,0 +1,4 @@
+torch
+numpy
+pymupdf
+python-docx
