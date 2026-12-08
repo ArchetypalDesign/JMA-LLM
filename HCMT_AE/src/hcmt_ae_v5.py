@@ -1,23 +1,4 @@
-#!/usr/bin/env python3
-"""HCMT-AE v5 COMPLETE: recursive archetypal symbolism discovery, training,
-identity-preserving extraction, all 1,013 compositions, and reviewed semantic learning.
 
-No pretrained weights. Uses weak source-driven proposals unless expert annotations supplied;
-weak-label agreement is NOT independent semantic verification. All outputs retain exact
-source evidence. Runs on Colab GPU (or CPU); stores weights/ledger in source folder.
-
-Install: pip install torch python-docx pymupdf numpy
-Colab: from google.colab import drive; drive.mount('/content/drive')
-
-Recommended annotated JSONL rows (one symbol per line):
-{"source":"/full/path/document.txt", "quote":"Sun is brave and creative.",
- "archetype":"sun", "symbol":"brave", "polarity":"rewarding"}
-quote must match a sentence/block in the corpus, and symbol must be a substring of quote.
-
-Run:
-python archetype_hcmt_ae_v5_complete.py '/content/drive/MyDrive/AI-Astrology/Training Data/Extracts2' --require-gpu --epochs 20
-Notebook: from archetype_hcmt_ae_v5_complete import main; main([FOLDER, '--epochs', '20'])
-"""
 import argparse, copy, json, math, random, re, time, hashlib, csv, textwrap, subprocess
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
