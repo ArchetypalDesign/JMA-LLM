@@ -2,3 +2,9 @@ torch
 numpy
 pymupdf
 python-docx
+PyMuPDF
+pypdf
+requests
+webvtt-py
+youtube-transcript-api
+yt-dlp
